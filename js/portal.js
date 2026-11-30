@@ -68,3 +68,11 @@ if(catalog.length){
  });
  $('busca')?.addEventListener('input',()=>catalog.forEach(a=>a.parentElement.hidden=a.hidden));
 }
+
+if(catalog.length && $('busca')){
+ const filter=document.createElement('button');filter.type='button';filter.className='acao';filter.textContent='Ver favoritos';filter.setAttribute('aria-pressed','false');$('busca').after(filter);
+ let only=false;
+ const refresh=()=>{let total=0;catalog.forEach(a=>{const saved=a.parentElement.querySelector('.favorito').getAttribute('aria-pressed')==='true';const visible=normalizar(a.textContent).includes(normalizar($('busca').value.trim()))&&(!only||saved);a.hidden=!visible;a.parentElement.hidden=!visible;if(visible)total++;});$('busca-status').textContent=total+' ferramentas encontradas';};
+ filter.addEventListener('click',()=>{only=!only;filter.textContent=only?'Ver todas':'Ver favoritos';filter.setAttribute('aria-pressed',String(only));refresh();});
+ $('busca').addEventListener('input',refresh);document.querySelectorAll('.favorito').forEach(b=>b.addEventListener('click',refresh));
+}
