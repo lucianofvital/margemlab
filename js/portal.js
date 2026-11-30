@@ -55,3 +55,16 @@ $('dtf')?.addEventListener('submit',e=>{
  if(Math.min(a,b)>w){$('dtf-status').textContent='A arte não cabe na largura útil do filme.';return;}
  $('dtf-status').textContent='Custo proporcional: '+(p*a*b/(100*w)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 });
+
+document.querySelectorAll('.links a').forEach(a=>{if(a.getAttribute('href')===location.pathname.split('/').pop())a.setAttribute('aria-current','page');});
+const catalog=document.querySelectorAll('.tool-link');
+if(catalog.length){
+ let favorites=[];try{favorites=JSON.parse(localStorage.getItem('banca-favoritos')||'[]');if(!Array.isArray(favorites))favorites=[];}catch{}
+ catalog.forEach(a=>{
+ const key=a.getAttribute('href');const button=document.createElement('button');button.type='button';button.className='favorito';
+ const sync=()=>{const active=favorites.includes(key);button.textContent=active?'★ Salvo':'☆ Salvar';button.setAttribute('aria-pressed',String(active));};sync();
+ button.addEventListener('click',()=>{favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];try{localStorage.setItem('banca-favoritos',JSON.stringify(favorites));}catch{}sync();});
+ const wrapper=document.createElement('div');wrapper.className='tool-wrap';a.before(wrapper);wrapper.append(a,button);
+ });
+ $('busca')?.addEventListener('input',()=>catalog.forEach(a=>a.parentElement.hidden=a.hidden));
+}
