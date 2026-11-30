@@ -76,3 +76,16 @@ if(catalog.length && $('busca')){
  filter.addEventListener('click',()=>{only=!only;filter.textContent=only?'Ver todas':'Ver favoritos';filter.setAttribute('aria-pressed',String(only));refresh();});
  $('busca').addEventListener('input',refresh);document.querySelectorAll('.favorito').forEach(b=>b.addEventListener('click',refresh));
 }
+
+const nav=document.querySelector('.topo .nav');
+if(nav){
+ const links=nav.querySelector('.links');
+ if(links){
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='menu-toggle';toggle.textContent='Menu';links.id='menu-principal';toggle.setAttribute('aria-controls',links.id);nav.insertBefore(toggle,links);nav.classList.add('enhanced');
+  const mq=matchMedia('(max-width:760px)');
+  const setOpen=open=>{links.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  const sync=()=>setOpen(!mq.matches);sync();mq.addEventListener('change',sync);
+  toggle.addEventListener('click',()=>setOpen(links.hidden));
+  nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&mq.matches){setOpen(false);toggle.focus();}});
+ }
+}
