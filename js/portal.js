@@ -32,3 +32,12 @@ $('preco')?.addEventListener('submit',e=>{
   $('preco-status').textContent='Preço: '+brl(p)+' | Taxas: '+brl(p*t)+' | Resultado após custos e taxas: '+brl(p-c-p*t);
 });
 $('imprimir')?.addEventListener('click',()=>window.print());
+
+$('briefing')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const msg=['Olá, Banca Criativa! Gostaria de um orçamento.','Nome: '+$('cliente').value,'Negócio: '+$('negocio').value,'Serviço: '+$('servico').value,'Objetivo: '+$('detalhes').value].join('\n');
+ location.href='https://wa.me/5581997906297?text='+encodeURIComponent(msg);
+});
+$('reel-play')?.addEventListener('click',()=>{
+ const reel=$('reel-demo');reel.classList.remove('playing');void reel.offsetWidth;reel.classList.add('playing');
+});
