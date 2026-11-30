@@ -1,18 +1,18 @@
 // ==========================================
-// MARGEMLAB CORE & UTILS
+// BANCA CRIATIVA CORE & UTILS
 // ==========================================
 const AppState = { currentRoute: '' };
 
 const ThemeManager = {
     init() {
-        const isDark = localStorage.getItem('margemlab_theme') !== 'light';
+        const isDark = localStorage.getItem('banca_theme') !== 'light';
         this.setTheme(isDark);
         document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', () => this.toggle()));
     },
     toggle() { this.setTheme(!document.documentElement.classList.contains('dark')); },
     setTheme(isDark) {
-        if(isDark) { document.documentElement.classList.add('dark'); localStorage.setItem('margemlab_theme', 'dark'); } 
-        else { document.documentElement.classList.remove('dark'); localStorage.setItem('margemlab_theme', 'light'); }
+        if(isDark) { document.documentElement.classList.add('dark'); localStorage.setItem('banca_theme', 'dark'); } 
+        else { document.documentElement.classList.remove('dark'); localStorage.setItem('banca_theme', 'light'); }
     }
 };
 
@@ -26,7 +26,7 @@ const ToastManager = {
             info: 'bg-base-800 text-white'
         };
         toast.className = `flex items-center px-4 py-3 rounded-xl shadow-lg transition-all duration-300 translate-y-10 opacity-0 pointer-events-auto ${colors[type]}`;
-        toast.innerHTML = `<span class="text-sm font-medium">${msg}</span>`;
+        toast.textContent = msg;
         container.appendChild(toast);
         requestAnimationFrame(() => toast.classList.remove('translate-y-10', 'opacity-0'));
         setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
@@ -55,12 +55,12 @@ const SharedUI = {
 
 const toolsData = [
     { id: "qrstudio", name: "QR Studio", description: "QR Codes premium vetoriais com controle de cores, logos e exportação avançada.", category: "Design", icon: "qr-code", hash: "#qrstudio", featured: true },
-    { id: "margemzine", name: "Margem Zine", description: "Editor rápido de livretos e manifestos artísticos dobráveis (Formato 8 páginas).", category: "Publicação", icon: "book-open", hash: "#margemzine" },
+    { id: "margemzine", name: "Criador de Zines", description: "Editor rápido de livretos e manifestos artísticos dobráveis (Formato 8 páginas).", category: "Publicação", icon: "book-open", hash: "#margemzine" },
     { id: "certifica", name: "Certifica", description: "Gerador profissional de certificados com suporte a lote (CSV), QR Code e assinaturas.", category: "Documentos", icon: "award", hash: "#certifica", featured: true },
     { id: "documenta", name: "Documenta", description: "Criação rápida de contratos, recibos e termos com smart fields automáticos.", category: "Documentos", icon: "file-text", hash: "#documenta" },
     { id: "texto", name: "Texto", description: "Ferramentas essenciais: contadores, formatadores, extratores e limpadores.", category: "Produtividade", icon: "type", hash: "#texto" },
-    { id: "pdf", name: "Margem PDF", description: "Motor de processamento PDF local. Junte múltiplos arquivos instantaneamente.", category: "Documentos", icon: "file", hash: "#pdf" },
-    { id: "imagem", name: "Imagem Lab", description: "Conversor e compressor rápido de imagens direto no navegador.", category: "Design", icon: "image", hash: "#imagem" },
+    { id: "pdf", name: "PDF", description: "Motor de processamento PDF local. Junte múltiplos arquivos instantaneamente.", category: "Documentos", icon: "file", hash: "#pdf" },
+    { id: "imagem", name: "Editor de Imagens", description: "Conversor e compressor rápido de imagens direto no navegador.", category: "Design", icon: "image", hash: "#imagem" },
     { id: "sorteador", name: "Sorteador", description: "Motor justo para decisões aleatórias, nomes, números e grupos.", category: "Produtividade", icon: "dices", hash: "#sorteador" }
 ];
 
@@ -199,7 +199,7 @@ const QRStudio = {
         el('qr-logo-input').addEventListener('change', (e) => { const reader = new FileReader(); reader.onload = (ev) => { currentLogoBase64 = ev.target.result; el('qr-logo-remove').classList.remove('hidden'); triggerUpdate(); }; if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]); });
         el('qr-logo-remove').addEventListener('click', () => { currentLogoBase64 = null; el('qr-logo-input').value = ''; el('qr-logo-remove').classList.add('hidden'); triggerUpdate(); });
         document.querySelectorAll('.qr-preset').forEach(btn => btn.addEventListener('click', (e) => { const p = e.target.dataset.preset; if(p==='minimal') { el('qr-color-main').value='#000000'; el('qr-color-bg').value='#ffffff'; el('qr-use-gradient').checked=false; } if(p==='neon') { el('qr-color-main').value='#18181b'; el('qr-color-bg').value='#ecfeff'; el('qr-use-gradient').checked=true; el('qr-color-sec').value='#06b6d4'; el('qr-gradient-type').value='linear'; el('qr-dots').value='classy'; } triggerUpdate(); }));
-        el('qr-download-png').addEventListener('click', () => { qrCode.download({ extension: "png", name: "margemlab-qr" }); });
+        el('qr-download-png').addEventListener('click', () => { qrCode.download({ extension: "png", name: "banca-qr" }); });
         renderInputs();
     }
 };
@@ -478,7 +478,7 @@ const MargemZine = {
         // Initial Renders
         this.renderPageList();
         this.loadEditor();
-        lucide.createIcons();
+        window.lucide?.createIcons();
     },
 
     // --- RENDER UPDATERS ---
@@ -501,7 +501,7 @@ const MargemZine = {
                 </div>
             </div>
         `).join('');
-        lucide.createIcons();
+        window.lucide?.createIcons();
 
         // Window Helpers
         window.margemZineSetPage = (id) => { this.state.activePageId = id; this.renderPageList(); this.loadEditor(); };
@@ -588,7 +588,7 @@ const MargemZine = {
         const btnId = isBooklet ? 'zine-export-pdf-folha' : 'zine-export-pdf-seq';
         const btn = document.getElementById(btnId);
         const originalHtml = btn.innerHTML;
-        btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Gerando Alta Resolução...`; btn.disabled = true; lucide.createIcons();
+        btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Gerando Alta Resolução...`; btn.disabled = true; window.lucide?.createIcons();
 
         try {
             const offscreen = document.getElementById('zine-offscreen');
@@ -646,7 +646,7 @@ const MargemZine = {
         } finally {
             document.getElementById('zine-offscreen').innerHTML = '';
             document.getElementById('zine-offscreen').classList.add('hidden');
-            btn.innerHTML = originalHtml; btn.disabled = false; lucide.createIcons();
+            btn.innerHTML = originalHtml; btn.disabled = false; window.lucide?.createIcons();
         }
     }
 };
@@ -659,12 +659,12 @@ const PDFToolLegacy = {
     state: { view: 'menu', files: [], pages: [], imgFiles: [] },
     render(container) { container.innerHTML = `<div class="max-w-6xl mx-auto px-6 py-12" id="pdf-toolkit"><div class="mb-10"><a href="#home" class="inline-flex items-center text-sm font-medium text-base-500 hover:text-base-900 dark:hover:text-base-50 mb-6"><i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Explorar Ferramentas</a><h1 class="text-3xl font-bold mb-2">PDF Toolkit</h1><p class="text-base-500 text-sm max-w-xl">Edite estruturalmente, junte, divida, organize páginas ou converta imagens localmente.</p></div><div id="pdf-dynamic-view"></div></div>`; },
     init() { this.state = { view: 'menu', files: [], pages: [], imgFiles: [] }; this.renderView(); },
-    renderView() { const v = document.getElementById('pdf-dynamic-view'); if (this.state.view === 'menu') { v.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="form-section cursor-pointer hover:border-base-900" id="btn-goto-lab"><h3 class="text-lg font-bold"><i data-lucide="layout-grid" class="inline"></i> PDF Lab (Organizador)</h3><p class="text-xs text-base-500 mt-2">Área de Trabalho. Arraste páginas, junte arquivos, exclua, duplique e gire páginas individualmente.</p></div><div class="form-section cursor-pointer hover:border-base-900" id="btn-goto-img"><h3 class="text-lg font-bold"><i data-lucide="image" class="inline"></i> Imagens → PDF</h3><p class="text-xs text-base-500 mt-2">Selecione imagens (JPG, PNG) e crie um arquivo PDF.</p></div></div>`; document.getElementById('btn-goto-lab').addEventListener('click', () => { this.state.view = 'lab'; this.renderView(); }); document.getElementById('btn-goto-img').addEventListener('click', () => { this.state.view = 'img2pdf'; this.renderView(); }); } else if (this.state.view === 'lab') { v.innerHTML = `<div class="flex flex-col gap-6"><div class="flex justify-between items-center bg-base-50 p-4 rounded-xl border border-base-200"><button id="lab-btn-back" class="p-2 hover:bg-base-200 rounded-lg"><i data-lucide="arrow-left"></i></button><div class="flex gap-2"><label class="btn-secondary !py-2 cursor-pointer text-xs"><i data-lucide="file-plus"></i> Adicionar PDF<input type="file" id="lab-input-pdf" accept="application/pdf" multiple class="hidden"></label><button id="lab-btn-export" class="btn-primary !py-2 text-xs disabled:opacity-50"><i data-lucide="download"></i> Exportar</button><button id="lab-btn-export-sel" class="btn-primary !py-2 text-xs !bg-blue-600 hidden"><i data-lucide="scissors"></i> Extrair Sel</button></div></div><div class="grid grid-cols-1 lg:grid-cols-4 gap-6"><div class="lg:col-span-1 form-section !p-4"><h3 class="text-xs font-bold uppercase mb-4">Arquivos</h3><div id="lab-files-list" class="space-y-2"></div></div><div class="lg:col-span-3 form-section !p-4 flex flex-col min-h-[500px]"><div class="flex justify-between mb-4 pb-2 border-b"><div class="flex gap-2 items-center"><button id="lab-act-selectall" class="text-[10px] font-semibold">Sel Tudo</button><span id="lab-sel-count" class="text-[10px] font-bold text-blue-500">0 sel</span></div><div class="flex gap-2"><button id="lab-act-rotate" class="p-1.5 border rounded" disabled><i data-lucide="rotate-cw"></i></button><button id="lab-act-dup" class="p-1.5 border rounded" disabled><i data-lucide="copy"></i></button><button id="lab-act-del" class="p-1.5 border rounded text-red-500" disabled><i data-lucide="trash-2"></i></button></div></div><div id="lab-pages-grid" class="flex-1 flex flex-wrap content-start gap-4 overflow-y-auto p-2"></div></div></div></div>`; this.bindLab(); this.updateLabUI(); } else if (this.state.view === 'img2pdf') { v.innerHTML = `<div class="form-section max-w-3xl mx-auto"><div class="flex items-center gap-2 mb-4 border-b pb-4"><button id="img-btn-back"><i data-lucide="arrow-left"></i></button><h2 class="font-bold text-sm">Imagens para PDF</h2></div><label class="flex flex-col items-center justify-center h-32 w-full bg-base-50 border-2 border-dashed rounded-xl cursor-pointer hover:bg-base-100"><i data-lucide="image-plus" class="mb-2"></i><span class="text-sm font-medium">Selecionar Imagens</span><input type="file" id="img-input-files" accept="image/png, image/jpeg" multiple class="hidden"></label><div id="img-list" class="grid grid-cols-6 gap-3 mt-4"></div><div class="grid grid-cols-2 gap-4 pt-4 mt-4 border-t"><button id="img-btn-clear" class="btn-secondary w-full">Limpar</button><button id="img-btn-export" class="btn-primary w-full disabled:opacity-50" disabled>Gerar PDF</button></div></div>`; this.bindImg2Pdf(); } lucide.createIcons(); },
-    bindLab() { const el = id => document.getElementById(id); el('lab-btn-back').addEventListener('click', () => { this.state.view = 'menu'; this.renderView(); }); el('lab-input-pdf').addEventListener('change', async (e) => { const files = Array.from(e.target.files); if(files.length === 0) return; const btn = el('lab-btn-export'); btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Processando...`; btn.disabled = true; lucide.createIcons(); try { const { PDFDocument } = PDFLib; for (const file of files) { const arrayBuffer = await file.arrayBuffer(); const pdfDoc = await PDFDocument.load(arrayBuffer); const pageCount = pdfDoc.getPageCount(); const fileId = 'file_' + Date.now(); this.state.files.push({ id: fileId, name: file.name, doc: pdfDoc }); for(let i = 0; i < pageCount; i++) { this.state.pages.push({ id: 'pg_' + Date.now() + i, fileId: fileId, originalIndex: i, rotation: 0, selected: false }); } } } catch (err) { ToastManager.show('Erro ao ler PDF.', 'error'); } el('lab-input-pdf').value = ''; this.updateLabUI(); }); el('lab-act-selectall').addEventListener('click', () => { const allSelected = this.state.pages.every(p => p.selected); this.state.pages.forEach(p => p.selected = !allSelected); this.updateLabUI(); }); el('lab-act-del').addEventListener('click', () => { this.state.pages = this.state.pages.filter(p => !p.selected); this.updateLabUI(); }); el('lab-act-rotate').addEventListener('click', () => { this.state.pages.forEach(p => { if(p.selected) p.rotation = (p.rotation + 90) % 360; }); this.updateLabUI(); }); el('lab-act-dup').addEventListener('click', () => { const newPages = []; this.state.pages.forEach(p => { newPages.push(p); if(p.selected) newPages.push({ ...p, id: 'pg_' + Date.now() + Math.random(), selected: false }); }); this.state.pages = newPages; this.updateLabUI(); }); el('lab-btn-export').addEventListener('click', () => this.exportLabPDF(this.state.pages)); el('lab-btn-export-sel').addEventListener('click', () => this.exportLabPDF(this.state.pages.filter(p => p.selected))); },
-    updateLabUI() { const el = id => document.getElementById(id); el('lab-files-list').innerHTML = this.state.files.map((f, i) => `<div class="text-xs truncate font-medium border p-2 rounded">${i+1}. ${f.name}</div>`).join(''); const grid = el('lab-pages-grid'); grid.innerHTML = this.state.pages.map((p, i) => `<div class="relative w-[100px] h-[141px] flex-shrink-0 cursor-pointer group" onclick="window.margemPdfTogglePage('${p.id}')"><div class="absolute inset-0 bg-white border-2 rounded-lg flex flex-col items-center justify-center p-2 text-center transition-all ${p.selected ? 'border-blue-500' : 'border-base-200'}" style="transform: rotate(${p.rotation}deg);"><i data-lucide="file" class="w-6 h-6 mb-1"></i><span class="text-[9px] font-bold truncate w-full">${this.state.files.find(f => f.id === p.fileId).name}</span><span class="text-[9px]">Pág ${p.originalIndex + 1}</span></div>${p.selected ? `<div class="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3"></i></div>` : ''}<div class="absolute bottom-1 right-1 bg-black/50 text-white text-[8px] px-1 rounded">${i + 1}</div></div>`).join(''); window.margemPdfTogglePage = (id) => { const p = this.state.pages.find(pg => pg.id === id); if(p) { p.selected = !p.selected; this.updateLabUI(); } }; const selCount = this.state.pages.filter(p => p.selected).length; el('lab-sel-count').innerText = `${selCount} sel`; ['lab-act-rotate', 'lab-act-dup', 'lab-act-del'].forEach(id => el(id).disabled = selCount === 0); el('lab-btn-export').innerHTML = `Exportar Tudo (${this.state.pages.length})`; el('lab-btn-export').disabled = this.state.pages.length === 0; if (selCount > 0) { el('lab-btn-export-sel').classList.remove('hidden'); el('lab-btn-export-sel').innerHTML = `Extrair (${selCount})`; el('lab-btn-export').classList.add('hidden'); } else { el('lab-btn-export-sel').classList.add('hidden'); el('lab-btn-export').classList.remove('hidden'); } lucide.createIcons(); },
-    async exportLabPDF(pagesArray) { if(pagesArray.length === 0) return; const btnId = pagesArray.length === this.state.pages.length ? 'lab-btn-export' : 'lab-btn-export-sel'; const btn = document.getElementById(btnId); const origHtml = btn.innerHTML; btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Gerando...`; btn.disabled = true; lucide.createIcons(); try { const { PDFDocument, degrees } = PDFLib; const newPdf = await PDFDocument.create(); for (const p of pagesArray) { const sourcePdf = this.state.files.find(f => f.id === p.fileId).doc; const [copiedPage] = await newPdf.copyPages(sourcePdf, [p.originalIndex]); if (p.rotation !== 0) { const currentRot = copiedPage.getRotation().angle; copiedPage.setRotation(degrees(currentRot + p.rotation)); } newPdf.addPage(copiedPage); } const pdfBytes = await newPdf.save(); const blob = new Blob([pdfBytes], { type: 'application/pdf' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Workspace-${Date.now()}.pdf`; link.click(); ToastManager.show('PDF gerado!', 'success'); } catch(err) { ToastManager.show('Erro ao exportar PDF.', 'error'); } finally { btn.innerHTML = origHtml; btn.disabled = false; lucide.createIcons(); } },
+    renderView() { const v = document.getElementById('pdf-dynamic-view'); if (this.state.view === 'menu') { v.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="form-section cursor-pointer hover:border-base-900" id="btn-goto-lab"><h3 class="text-lg font-bold"><i data-lucide="layout-grid" class="inline"></i> PDF Lab (Organizador)</h3><p class="text-xs text-base-500 mt-2">Área de Trabalho. Arraste páginas, junte arquivos, exclua, duplique e gire páginas individualmente.</p></div><div class="form-section cursor-pointer hover:border-base-900" id="btn-goto-img"><h3 class="text-lg font-bold"><i data-lucide="image" class="inline"></i> Imagens → PDF</h3><p class="text-xs text-base-500 mt-2">Selecione imagens (JPG, PNG) e crie um arquivo PDF.</p></div></div>`; document.getElementById('btn-goto-lab').addEventListener('click', () => { this.state.view = 'lab'; this.renderView(); }); document.getElementById('btn-goto-img').addEventListener('click', () => { this.state.view = 'img2pdf'; this.renderView(); }); } else if (this.state.view === 'lab') { v.innerHTML = `<div class="flex flex-col gap-6"><div class="flex justify-between items-center bg-base-50 p-4 rounded-xl border border-base-200"><button id="lab-btn-back" class="p-2 hover:bg-base-200 rounded-lg"><i data-lucide="arrow-left"></i></button><div class="flex gap-2"><label class="btn-secondary !py-2 cursor-pointer text-xs"><i data-lucide="file-plus"></i> Adicionar PDF<input type="file" id="lab-input-pdf" accept="application/pdf" multiple class="hidden"></label><button id="lab-btn-export" class="btn-primary !py-2 text-xs disabled:opacity-50"><i data-lucide="download"></i> Exportar</button><button id="lab-btn-export-sel" class="btn-primary !py-2 text-xs !bg-blue-600 hidden"><i data-lucide="scissors"></i> Extrair Sel</button></div></div><div class="grid grid-cols-1 lg:grid-cols-4 gap-6"><div class="lg:col-span-1 form-section !p-4"><h3 class="text-xs font-bold uppercase mb-4">Arquivos</h3><div id="lab-files-list" class="space-y-2"></div></div><div class="lg:col-span-3 form-section !p-4 flex flex-col min-h-[500px]"><div class="flex justify-between mb-4 pb-2 border-b"><div class="flex gap-2 items-center"><button id="lab-act-selectall" class="text-[10px] font-semibold">Sel Tudo</button><span id="lab-sel-count" class="text-[10px] font-bold text-blue-500">0 sel</span></div><div class="flex gap-2"><button id="lab-act-rotate" class="p-1.5 border rounded" disabled><i data-lucide="rotate-cw"></i></button><button id="lab-act-dup" class="p-1.5 border rounded" disabled><i data-lucide="copy"></i></button><button id="lab-act-del" class="p-1.5 border rounded text-red-500" disabled><i data-lucide="trash-2"></i></button></div></div><div id="lab-pages-grid" class="flex-1 flex flex-wrap content-start gap-4 overflow-y-auto p-2"></div></div></div></div>`; this.bindLab(); this.updateLabUI(); } else if (this.state.view === 'img2pdf') { v.innerHTML = `<div class="form-section max-w-3xl mx-auto"><div class="flex items-center gap-2 mb-4 border-b pb-4"><button id="img-btn-back"><i data-lucide="arrow-left"></i></button><h2 class="font-bold text-sm">Imagens para PDF</h2></div><label class="flex flex-col items-center justify-center h-32 w-full bg-base-50 border-2 border-dashed rounded-xl cursor-pointer hover:bg-base-100"><i data-lucide="image-plus" class="mb-2"></i><span class="text-sm font-medium">Selecionar Imagens</span><input type="file" id="img-input-files" accept="image/png, image/jpeg" multiple class="hidden"></label><div id="img-list" class="grid grid-cols-6 gap-3 mt-4"></div><div class="grid grid-cols-2 gap-4 pt-4 mt-4 border-t"><button id="img-btn-clear" class="btn-secondary w-full">Limpar</button><button id="img-btn-export" class="btn-primary w-full disabled:opacity-50" disabled>Gerar PDF</button></div></div>`; this.bindImg2Pdf(); } window.lucide?.createIcons(); },
+    bindLab() { const el = id => document.getElementById(id); el('lab-btn-back').addEventListener('click', () => { this.state.view = 'menu'; this.renderView(); }); el('lab-input-pdf').addEventListener('change', async (e) => { const files = Array.from(e.target.files); if(files.length === 0) return; const btn = el('lab-btn-export'); btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Processando...`; btn.disabled = true; window.lucide?.createIcons(); try { const { PDFDocument } = PDFLib; for (const file of files) { const arrayBuffer = await file.arrayBuffer(); const pdfDoc = await PDFDocument.load(arrayBuffer); const pageCount = pdfDoc.getPageCount(); const fileId = 'file_' + Date.now(); this.state.files.push({ id: fileId, name: file.name, doc: pdfDoc }); for(let i = 0; i < pageCount; i++) { this.state.pages.push({ id: 'pg_' + Date.now() + i, fileId: fileId, originalIndex: i, rotation: 0, selected: false }); } } } catch (err) { ToastManager.show('Erro ao ler PDF.', 'error'); } el('lab-input-pdf').value = ''; this.updateLabUI(); }); el('lab-act-selectall').addEventListener('click', () => { const allSelected = this.state.pages.every(p => p.selected); this.state.pages.forEach(p => p.selected = !allSelected); this.updateLabUI(); }); el('lab-act-del').addEventListener('click', () => { this.state.pages = this.state.pages.filter(p => !p.selected); this.updateLabUI(); }); el('lab-act-rotate').addEventListener('click', () => { this.state.pages.forEach(p => { if(p.selected) p.rotation = (p.rotation + 90) % 360; }); this.updateLabUI(); }); el('lab-act-dup').addEventListener('click', () => { const newPages = []; this.state.pages.forEach(p => { newPages.push(p); if(p.selected) newPages.push({ ...p, id: 'pg_' + Date.now() + Math.random(), selected: false }); }); this.state.pages = newPages; this.updateLabUI(); }); el('lab-btn-export').addEventListener('click', () => this.exportLabPDF(this.state.pages)); el('lab-btn-export-sel').addEventListener('click', () => this.exportLabPDF(this.state.pages.filter(p => p.selected))); },
+    updateLabUI() { const el = id => document.getElementById(id); el('lab-files-list').innerHTML = this.state.files.map((f, i) => `<div class="text-xs truncate font-medium border p-2 rounded">${i+1}. ${f.name}</div>`).join(''); const grid = el('lab-pages-grid'); grid.innerHTML = this.state.pages.map((p, i) => `<div class="relative w-[100px] h-[141px] flex-shrink-0 cursor-pointer group" onclick="window.margemPdfTogglePage('${p.id}')"><div class="absolute inset-0 bg-white border-2 rounded-lg flex flex-col items-center justify-center p-2 text-center transition-all ${p.selected ? 'border-blue-500' : 'border-base-200'}" style="transform: rotate(${p.rotation}deg);"><i data-lucide="file" class="w-6 h-6 mb-1"></i><span class="text-[9px] font-bold truncate w-full">${this.state.files.find(f => f.id === p.fileId).name}</span><span class="text-[9px]">Pág ${p.originalIndex + 1}</span></div>${p.selected ? `<div class="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3"></i></div>` : ''}<div class="absolute bottom-1 right-1 bg-black/50 text-white text-[8px] px-1 rounded">${i + 1}</div></div>`).join(''); window.margemPdfTogglePage = (id) => { const p = this.state.pages.find(pg => pg.id === id); if(p) { p.selected = !p.selected; this.updateLabUI(); } }; const selCount = this.state.pages.filter(p => p.selected).length; el('lab-sel-count').innerText = `${selCount} sel`; ['lab-act-rotate', 'lab-act-dup', 'lab-act-del'].forEach(id => el(id).disabled = selCount === 0); el('lab-btn-export').innerHTML = `Exportar Tudo (${this.state.pages.length})`; el('lab-btn-export').disabled = this.state.pages.length === 0; if (selCount > 0) { el('lab-btn-export-sel').classList.remove('hidden'); el('lab-btn-export-sel').innerHTML = `Extrair (${selCount})`; el('lab-btn-export').classList.add('hidden'); } else { el('lab-btn-export-sel').classList.add('hidden'); el('lab-btn-export').classList.remove('hidden'); } window.lucide?.createIcons(); },
+    async exportLabPDF(pagesArray) { if(pagesArray.length === 0) return; const btnId = pagesArray.length === this.state.pages.length ? 'lab-btn-export' : 'lab-btn-export-sel'; const btn = document.getElementById(btnId); const origHtml = btn.innerHTML; btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Gerando...`; btn.disabled = true; window.lucide?.createIcons(); try { const { PDFDocument, degrees } = PDFLib; const newPdf = await PDFDocument.create(); for (const p of pagesArray) { const sourcePdf = this.state.files.find(f => f.id === p.fileId).doc; const [copiedPage] = await newPdf.copyPages(sourcePdf, [p.originalIndex]); if (p.rotation !== 0) { const currentRot = copiedPage.getRotation().angle; copiedPage.setRotation(degrees(currentRot + p.rotation)); } newPdf.addPage(copiedPage); } const pdfBytes = await newPdf.save(); const blob = new Blob([pdfBytes], { type: 'application/pdf' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Workspace-${Date.now()}.pdf`; link.click(); ToastManager.show('PDF gerado!', 'success'); } catch(err) { ToastManager.show('Erro ao exportar PDF.', 'error'); } finally { btn.innerHTML = origHtml; btn.disabled = false; window.lucide?.createIcons(); } },
     bindImg2Pdf() { const el = id => document.getElementById(id); el('img-btn-back').addEventListener('click', () => { this.state.view = 'menu'; this.renderView(); }); el('img-input-files').addEventListener('change', (e) => { Array.from(e.target.files).forEach(f => { this.state.imgFiles.push({ id: Date.now()+Math.random(), file: f, url: URL.createObjectURL(f) }); }); this.updateImgUI(); el('img-input-files').value = ''; }); el('img-btn-clear').addEventListener('click', () => { this.state.imgFiles = []; this.updateImgUI(); }); el('img-btn-export').addEventListener('click', async () => { if(this.state.imgFiles.length === 0) return; const btn = el('img-btn-export'); btn.disabled = true; try { const { PDFDocument } = PDFLib; const pdfDoc = await PDFDocument.create(); for (const imgObj of this.state.imgFiles) { const imgBytes = await imgObj.file.arrayBuffer(); let pdfImage; if (imgObj.file.type === 'image/jpeg') pdfImage = await pdfDoc.embedJpg(imgBytes); else if (imgObj.file.type === 'image/png') pdfImage = await pdfDoc.embedPng(imgBytes); else continue; const page = pdfDoc.addPage([595.28, 841.89]); const scaled = pdfImage.scaleToFit(595.28, 841.89); page.drawImage(pdfImage, { x: 595.28 / 2 - scaled.width / 2, y: 841.89 / 2 - scaled.height / 2, width: scaled.width, height: scaled.height }); } const pdfBytes = await pdfDoc.save(); const blob = new Blob([pdfBytes], { type: 'application/pdf' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Img2Pdf-${Date.now()}.pdf`; link.click(); ToastManager.show('PDF gerado!', 'success'); } catch(e) { ToastManager.show('Erro.', 'error'); } finally { btn.disabled = false; } }); },
-    updateImgUI() { const list = document.getElementById('img-list'); list.innerHTML = this.state.imgFiles.map(img => `<div class="relative aspect-square border rounded-lg overflow-hidden group"><img src="${img.url}" class="w-full h-full object-cover"><button class="absolute top-1 right-1 bg-red-500 text-white rounded p-1 opacity-0 group-hover:opacity-100" onclick="window.margemImgDel('${img.id}')"><i data-lucide="x" class="w-3 h-3"></i></button></div>`).join(''); window.margemImgDel = (id) => { this.state.imgFiles = this.state.imgFiles.filter(i => i.id !== id); this.updateImgUI(); }; document.getElementById('img-btn-export').disabled = this.state.imgFiles.length === 0; lucide.createIcons(); }
+    updateImgUI() { const list = document.getElementById('img-list'); list.innerHTML = this.state.imgFiles.map(img => `<div class="relative aspect-square border rounded-lg overflow-hidden group"><img src="${img.url}" class="w-full h-full object-cover"><button class="absolute top-1 right-1 bg-red-500 text-white rounded p-1 opacity-0 group-hover:opacity-100" onclick="window.margemImgDel('${img.id}')"><i data-lucide="x" class="w-3 h-3"></i></button></div>`).join(''); window.margemImgDel = (id) => { this.state.imgFiles = this.state.imgFiles.filter(i => i.id !== id); this.updateImgUI(); }; document.getElementById('img-btn-export').disabled = this.state.imgFiles.length === 0; window.lucide?.createIcons(); }
 };
 
 const DocumentaLegacy = {
@@ -688,7 +688,7 @@ const TextoToolLegacy = {
 };
 
 const ImagemToolLegacy = {
-    render(container) { container.innerHTML = SharedUI.layout('imagem', 'Imagem Lab', 'Compressor.', `<div class="form-section"><input type="file" id="img-in" accept="image/*" class="input-premium"><img id="img-prev" class="mt-4 max-h-64 hidden"><button id="img-btn" class="btn-primary w-full mt-4" disabled>Baixar JPG</button></div>`); },
+    render(container) { container.innerHTML = SharedUI.layout('imagem', 'Editor de Imagens', 'Compressor.', `<div class="form-section"><input type="file" id="img-in" accept="image/*" class="input-premium"><img id="img-prev" class="mt-4 max-h-64 hidden"><button id="img-btn" class="btn-primary w-full mt-4" disabled>Baixar JPG</button></div>`); },
     init() { const inF = document.getElementById('img-in'); const prev = document.getElementById('img-prev'); const btn = document.getElementById('img-btn'); let bUrl = null; inF.addEventListener('change', e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = ev => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i,0,0); c.toBlob(blob => { if(bUrl) URL.revokeObjectURL(bUrl); bUrl = URL.createObjectURL(blob); prev.src=bUrl; prev.classList.remove('hidden'); btn.disabled=false; }, 'image/jpeg', 0.8); }; i.src = ev.target.result; }; r.readAsDataURL(f); }); btn.addEventListener('click', () => { const l = document.createElement('a'); l.download = 'img.jpg'; l.href = bUrl; l.click(); }); }
 };
 
@@ -750,7 +750,7 @@ const Certifica = {
                             <div><label class="block text-[10px] font-semibold mb-1">Local / Cidade</label><input type="text" id="cert-location" class="input-premium" value="Recife, PE"></div>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
-                            <div><label class="block text-[10px] font-semibold mb-1">Instituição</label><input type="text" id="cert-org" class="input-premium" value="MargemLab Academy"></div>
+                            <div><label class="block text-[10px] font-semibold mb-1">Instituição</label><input type="text" id="cert-org" class="input-premium" value="Banca Criativa"></div>
                             <div><label class="block text-[10px] font-semibold mb-1">Nome Responsável</label><input type="text" id="cert-resp" class="input-premium" value="Direção Acadêmica"></div>
                         </div>
                         <div>
@@ -1043,10 +1043,10 @@ const Certifica = {
             if(!this.state.batchCSV || this.state.batchCSV.length === 0) return;
             const btn = el('cert-batch-btn');
             btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Processando ${this.state.batchCSV.length} arquivos...`;
-            btn.disabled = true; lucide.createIcons();
+            btn.disabled = true; window.lucide?.createIcons();
 
             const zip = new JSZip();
-            const folder = zip.folder("Certificados_MargemLab");
+            const folder = zip.folder("Certificados_Banca Criativa");
 
             // Process async loop not to freeze completely
             for(let i = 0; i < this.state.batchCSV.length; i++) {
@@ -1064,7 +1064,7 @@ const Certifica = {
             updateCert();
 
             // Zip & Download
-            btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Compactando ZIP...`; lucide.createIcons();
+            btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Compactando ZIP...`; window.lucide?.createIcons();
             zip.generateAsync({type:"blob"}).then(function(content) {
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(content);
@@ -1072,7 +1072,7 @@ const Certifica = {
                 link.click();
                 ToastManager.show('Lote exportado com sucesso!', 'success');
                 btn.innerHTML = `<i data-lucide="layers"></i> Gerar e Baixar Lote (ZIP)`;
-                btn.disabled = false; lucide.createIcons();
+                btn.disabled = false; window.lucide?.createIcons();
             });
         });
 
@@ -1435,7 +1435,7 @@ const Documenta = {
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
+            window.lucide?.createIcons();
 
             document.querySelectorAll('.doc-load-hist').forEach(btn => btn.addEventListener('click', (e) => {
                 const doc = this.state.history.find(d => d.id === e.currentTarget.dataset.id);
@@ -1505,7 +1505,7 @@ const Documenta = {
                 el('doc-toggle-edit').innerHTML = `<i data-lucide="edit-3" class="w-3 h-3"></i> Revisar / Tocar no Texto`;
                 el('doc-toggle-edit').classList.replace('border-green-500', 'border-base-300');
             }
-            lucide.createIcons();
+            window.lucide?.createIcons();
         });
 
         // 7. Geração de PDF e Impressão
@@ -1539,7 +1539,7 @@ const Documenta = {
 
         el('doc-export-pdf').addEventListener('click', async () => {
             const btn = el('doc-export-pdf');
-            btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Gerando...`; btn.disabled = true; lucide.createIcons();
+            btn.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Gerando...`; btn.disabled = true; window.lucide?.createIcons();
             
             // Use offscreen div for html2canvas
             const exportArea = document.getElementById('zine-export-area'); // Reusing the invisible div
@@ -1564,7 +1564,7 @@ const Documenta = {
             } catch(e) {
                 console.error(e); ToastManager.show('Erro ao gerar PDF.', 'error');
             } finally {
-                exportArea.innerHTML = ''; btn.innerHTML = `<i data-lucide="file-down"></i> Baixar PDF`; btn.disabled = false; lucide.createIcons();
+                exportArea.innerHTML = ''; btn.innerHTML = `<i data-lucide="file-down"></i> Baixar PDF`; btn.disabled = false; window.lucide?.createIcons();
             }
         });
 
@@ -1616,7 +1616,7 @@ const PDFTool = {
             viewContainer.innerHTML = this.htmlImg2Pdf();
             this.bindImg2Pdf();
         }
-        lucide.createIcons();
+        window.lucide?.createIcons();
     },
 
     // --- VIEWS HTML ---
@@ -1750,7 +1750,7 @@ const PDFTool = {
             
             const btn = el('lab-btn-export');
             const originalText = btn.innerHTML;
-            btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Processando...`; btn.disabled = true; lucide.createIcons();
+            btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Processando...`; btn.disabled = true; window.lucide?.createIcons();
 
             try {
                 const { PDFDocument } = PDFLib;
@@ -1871,7 +1871,7 @@ const PDFTool = {
             el('lab-btn-export').classList.remove('hidden');
         }
 
-        lucide.createIcons();
+        window.lucide?.createIcons();
     },
 
     async exportLabPDF(pagesArray) {
@@ -1881,7 +1881,7 @@ const PDFTool = {
         const origHtml = btn.innerHTML;
         
         btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Gerando...`;
-        btn.disabled = true; lucide.createIcons();
+        btn.disabled = true; window.lucide?.createIcons();
 
         try {
             const { PDFDocument, degrees } = PDFLib;
@@ -1901,12 +1901,12 @@ const PDFTool = {
             const pdfBytes = await newPdf.save();
             const blob = new Blob([pdfBytes], { type: 'application/pdf' });
             const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
-            link.download = `MargemLab-Workspace-${Date.now()}.pdf`; link.click();
+            link.download = `Banca Criativa-Workspace-${Date.now()}.pdf`; link.click();
             ToastManager.show('PDF gerado com sucesso!', 'success');
         } catch(err) {
             console.error(err); ToastManager.show('Erro ao exportar PDF.', 'error');
         } finally {
-            btn.innerHTML = origHtml; btn.disabled = false; lucide.createIcons();
+            btn.innerHTML = origHtml; btn.disabled = false; window.lucide?.createIcons();
         }
     },
 
@@ -1928,7 +1928,7 @@ const PDFTool = {
         
         el('img-btn-export').addEventListener('click', async () => {
             if(this.state.imgFiles.length === 0) return;
-            const btn = el('img-btn-export'); btn.innerHTML = `<i data-lucide="loader" class="animate-spin w-4 h-4"></i> Gerando...`; btn.disabled = true; lucide.createIcons();
+            const btn = el('img-btn-export'); btn.innerHTML = `<i data-lucide="loader" class="animate-spin w-4 h-4"></i> Gerando...`; btn.disabled = true; window.lucide?.createIcons();
             
             try {
                 const { PDFDocument } = PDFLib;
@@ -1955,10 +1955,10 @@ const PDFTool = {
                 const pdfBytes = await pdfDoc.save();
                 const blob = new Blob([pdfBytes], { type: 'application/pdf' });
                 const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
-                link.download = `MargemLab-Imagens-${Date.now()}.pdf`; link.click();
+                link.download = `Banca Criativa-Imagens-${Date.now()}.pdf`; link.click();
                 ToastManager.show('PDF gerado!', 'success');
             } catch(e) { ToastManager.show('Erro ao criar PDF.', 'error'); } 
-            finally { btn.innerHTML = `<i data-lucide="file-text"></i> Gerar PDF A4`; btn.disabled = false; lucide.createIcons(); }
+            finally { btn.innerHTML = `<i data-lucide="file-text"></i> Gerar PDF A4`; btn.disabled = false; window.lucide?.createIcons(); }
         });
     },
 
@@ -1974,7 +1974,7 @@ const PDFTool = {
         window.margemImgDel = (id) => { this.state.imgFiles = this.state.imgFiles.filter(i => i.id !== id); this.updateImgUI(); };
         
         document.getElementById('img-btn-export').disabled = this.state.imgFiles.length === 0;
-        lucide.createIcons();
+        window.lucide?.createIcons();
     }
 };
 
@@ -2001,7 +2001,7 @@ const ImagemTool = {
     render(container) {
         const main = `<div class="form-section space-y-6"><label class="flex flex-col items-center justify-center h-40 w-full bg-base-50 dark:bg-base-900/50 border-2 border-dashed border-base-300 rounded-xl cursor-pointer hover:bg-base-100 transition-colors"><i data-lucide="upload-cloud" class="w-8 h-8 mb-3 text-base-400"></i><span class="text-sm font-medium">Clique ou arraste uma imagem</span><input type="file" id="img-input" accept="image/*" class="hidden"></label><div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-semibold mb-2">Formato de Saída</label><select id="img-format" class="input-premium py-3"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div><div><label class="block text-xs font-semibold mb-2">Qualidade (<span id="qual-val">80</span>%)</label><input type="range" id="img-quality" min="0.1" max="1" step="0.1" value="0.8" class="w-full mt-3"></div></div><div><label class="block text-xs font-semibold mb-2">Redimensionamento Máximo</label><select id="img-resize" class="input-premium py-3"><option value="0">Original</option><option value="1920">1920px</option><option value="1080">1080px</option><option value="800">800px</option></select></div></div>`;
         const side = `<div class="form-section text-center"><div class="h-48 flex items-center justify-center border border-base-200 dark:border-base-800 rounded-lg overflow-hidden bg-base-50 dark:bg-base-950 mb-4"><img id="img-preview" class="max-w-full max-h-full object-contain hidden" /><span id="img-placeholder" class="text-xs text-base-400">Preview</span></div><div class="flex justify-between text-xs text-base-500 mb-6"><span id="img-meta-old">Original: --</span><span id="img-meta-new" class="font-bold text-green-600">Novo: --</span></div><button id="img-download" class="btn-primary w-full disabled:opacity-50" disabled><i data-lucide="download"></i> Baixar Imagem</button></div>`;
-        container.innerHTML = SharedUI.layout('imagem', 'Imagem Lab', 'Otimize, comprima e converta imagens.', main, side);
+        container.innerHTML = SharedUI.layout('imagem', 'Editor de Imagens', 'Otimize, comprima e converta imagens.', main, side);
     },
     init() {
         const input = document.getElementById('img-input'); const preview = document.getElementById('img-preview'); const btn = document.getElementById('img-download'); let currentFile = null; let processedBlobURL = null; let finalExtension = 'jpg';
@@ -2009,18 +2009,18 @@ const ImagemTool = {
         ['img-format', 'img-resize'].forEach(id => document.getElementById(id).addEventListener('change', () => { if(currentFile) processImage(); }));
         const processImage = () => { if(!currentFile) return; const format = document.getElementById('img-format').value; const quality = parseFloat(document.getElementById('img-quality').value); const resizeMax = parseInt(document.getElementById('img-resize').value); finalExtension = format.split('/')[1]; if(finalExtension === 'jpeg') finalExtension = 'jpg'; const reader = new FileReader(); reader.onload = (e) => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height; if(resizeMax > 0 && w > resizeMax) { h = Math.round((resizeMax / w) * h); w = resizeMax; } const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); canvas.toBlob((blob) => { if(processedBlobURL) URL.revokeObjectURL(processedBlobURL); processedBlobURL = URL.createObjectURL(blob); preview.src = processedBlobURL; preview.classList.remove('hidden'); document.getElementById('img-placeholder').classList.add('hidden'); document.getElementById('img-meta-old').innerText = `Orig: ${(currentFile.size / 1024).toFixed(2)} KB`; document.getElementById('img-meta-new').innerText = `Novo: ${(blob.size / 1024).toFixed(2)} KB`; btn.disabled = false; }, format, format === 'image/png' ? undefined : quality); }; img.src = e.target.result; }; reader.readAsDataURL(currentFile); };
         input.addEventListener('change', (e) => { currentFile = e.target.files[0]; processImage(); });
-        btn.addEventListener('click', () => { if(processedBlobURL) { const link = document.createElement('a'); link.download = `margemlab-img-${Date.now()}.${finalExtension}`; link.href = processedBlobURL; link.click(); ToastManager.show('Imagem salva!', 'success'); } });
+        btn.addEventListener('click', () => { if(processedBlobURL) { const link = document.createElement('a'); link.download = `banca-img-${Date.now()}.${finalExtension}`; link.href = processedBlobURL; link.click(); ToastManager.show('Imagem salva!', 'success'); } });
     }
 };
 
 const PDFMergeToolLegacy = {
-    render(container) { container.innerHTML = SharedUI.layout('pdf', 'Margem PDF Engine', 'Merge instantâneo e seguro.', `<div class="form-section space-y-6"><label class="flex flex-col items-center justify-center h-40 w-full bg-base-50 border-2 border-dashed border-base-300 rounded-xl cursor-pointer hover:bg-base-100 transition-colors"><i data-lucide="file-plus" class="w-8 h-8 mb-3 text-base-400"></i><span class="text-sm font-medium">Selecionar múltiplos PDFs</span><input type="file" id="pdf-input" accept="application/pdf" multiple class="hidden"></label><div id="pdf-list" class="space-y-2 max-h-64 overflow-y-auto"></div></div>`, `<div class="form-section flex flex-col items-center justify-center min-h-[250px] border-dashed border-2 bg-base-50"><i data-lucide="layers" class="w-12 h-12 text-base-300 mb-4" id="pdf-icon-state"></i><h3 class="font-bold text-lg mb-1" id="pdf-status-title">Aguardando Arquivos</h3></div><button id="pdf-merge-btn" class="btn-primary w-full disabled:opacity-50" disabled><i data-lucide="zap"></i> Juntar PDFs Agora</button>`); },
+    render(container) { container.innerHTML = SharedUI.layout('pdf', 'PDF Engine', 'Merge instantâneo e seguro.', `<div class="form-section space-y-6"><label class="flex flex-col items-center justify-center h-40 w-full bg-base-50 border-2 border-dashed border-base-300 rounded-xl cursor-pointer hover:bg-base-100 transition-colors"><i data-lucide="file-plus" class="w-8 h-8 mb-3 text-base-400"></i><span class="text-sm font-medium">Selecionar múltiplos PDFs</span><input type="file" id="pdf-input" accept="application/pdf" multiple class="hidden"></label><div id="pdf-list" class="space-y-2 max-h-64 overflow-y-auto"></div></div>`, `<div class="form-section flex flex-col items-center justify-center min-h-[250px] border-dashed border-2 bg-base-50"><i data-lucide="layers" class="w-12 h-12 text-base-300 mb-4" id="pdf-icon-state"></i><h3 class="font-bold text-lg mb-1" id="pdf-status-title">Aguardando Arquivos</h3></div><button id="pdf-merge-btn" class="btn-primary w-full disabled:opacity-50" disabled><i data-lucide="zap"></i> Juntar PDFs Agora</button>`); },
     init() {
         let selectedFiles = []; const input = document.getElementById('pdf-input'); const listEl = document.getElementById('pdf-list'); const mergeBtn = document.getElementById('pdf-merge-btn');
-        const updateList = () => { listEl.innerHTML = selectedFiles.map((f, i) => `<div class="flex items-center justify-between bg-white border border-base-200 p-3 rounded-lg text-sm"><span class="truncate pr-4"><span class="font-bold text-base-400 mr-2">${i+1}.</span>${f.name}</span><button class="text-red-500 hover:text-red-700 p-1" onclick="window.removePdf(${i})"><i data-lucide="x" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); mergeBtn.disabled = selectedFiles.length < 2; document.getElementById('pdf-status-title').innerText = selectedFiles.length > 0 ? `${selectedFiles.length} Arquivos` : 'Aguardando Arquivos'; };
+        const updateList = () => { listEl.innerHTML = selectedFiles.map((f, i) => `<div class="flex items-center justify-between bg-white border border-base-200 p-3 rounded-lg text-sm"><span class="truncate pr-4"><span class="font-bold text-base-400 mr-2">${i+1}.</span>${f.name}</span><button class="text-red-500 hover:text-red-700 p-1" onclick="window.removePdf(${i})"><i data-lucide="x" class="w-4 h-4"></i></button></div>`).join(''); window.lucide?.createIcons(); mergeBtn.disabled = selectedFiles.length < 2; document.getElementById('pdf-status-title').innerText = selectedFiles.length > 0 ? `${selectedFiles.length} Arquivos` : 'Aguardando Arquivos'; };
         window.removePdf = (index) => { selectedFiles.splice(index, 1); updateList(); };
         input.addEventListener('change', (e) => { Array.from(e.target.files).forEach(f => { if(f.type === 'application/pdf') selectedFiles.push(f); }); updateList(); input.value = ''; });
-        mergeBtn.addEventListener('click', async () => { try { document.getElementById('pdf-icon-state').classList.add('animate-spin'); mergeBtn.disabled = true; const { PDFDocument } = PDFLib; const mergedPdf = await PDFDocument.create(); for (const file of selectedFiles) { const arrayBuffer = await file.arrayBuffer(); const pdf = await PDFDocument.load(arrayBuffer); const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices()); copiedPages.forEach((page) => mergedPdf.addPage(page)); } const pdfBytes = await mergedPdf.save(); const blob = new Blob([pdfBytes], { type: 'application/pdf' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `margemlab-merged-${Date.now()}.pdf`; link.click(); ToastManager.show('PDFs juntados!', 'success'); } catch (error) { ToastManager.show('Erro ao juntar PDFs.', 'error'); } finally { document.getElementById('pdf-icon-state').classList.remove('animate-spin'); updateList(); } });
+        mergeBtn.addEventListener('click', async () => { try { document.getElementById('pdf-icon-state').classList.add('animate-spin'); mergeBtn.disabled = true; const { PDFDocument } = PDFLib; const mergedPdf = await PDFDocument.create(); for (const file of selectedFiles) { const arrayBuffer = await file.arrayBuffer(); const pdf = await PDFDocument.load(arrayBuffer); const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices()); copiedPages.forEach((page) => mergedPdf.addPage(page)); } const pdfBytes = await mergedPdf.save(); const blob = new Blob([pdfBytes], { type: 'application/pdf' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `banca-merged-${Date.now()}.pdf`; link.click(); ToastManager.show('PDFs juntados!', 'success'); } catch (error) { ToastManager.show('Erro ao juntar PDFs.', 'error'); } finally { document.getElementById('pdf-icon-state').classList.remove('animate-spin'); updateList(); } });
     }
 };
 
@@ -2041,10 +2041,10 @@ const Home = {
             <section class="max-w-4xl mx-auto px-6 pt-20 pb-16 text-center">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-base-100 dark:bg-base-900 text-base-600 dark:text-base-400 text-xs font-medium mb-8 border border-base-200 dark:border-base-800">
                     <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span></span>
-                    Processamento 100% Local (Nenhum dado é enviado)
+                    Processamento de arquivos no navegador
                 </div>
-                <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight mb-6">Ferramentas para criar <br class="hidden md:block"> <span class="text-transparent bg-clip-text bg-gradient-to-r from-base-900 to-base-500 dark:from-white dark:to-base-500">fora da margem.</span></h1>
-                <p class="text-base-500 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">O laboratório premium de utilitários web. Design, produtividade e manipulação de documentos de forma rápida, segura e direto no seu navegador sem limite de uso.</p>
+                <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight mb-6">Ferramentas para criar <br class="hidden md:block"> <span class="text-transparent bg-clip-text bg-gradient-to-r from-base-900 to-base-500 dark:from-white dark:to-base-500">com liberdade.</span></h1>
+                <p class="text-base-500 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">Ferramentas gratuitas da Banca Criativa. Design, produtividade e manipulação de documentos de forma rápida, segura e direto no seu navegador sem limite de uso.</p>
                 <div class="relative max-w-xl mx-auto group">
                     <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-base-400 transition-colors"></i>
                     <input type="text" id="tool-search" placeholder="Buscar ferramentas (ex: Certificado, Documento)..." class="w-full bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 rounded-2xl py-4 pl-12 pr-4 text-base shadow-sm outline-none transition-all focus:border-base-900 dark:focus:border-white">
@@ -2063,7 +2063,7 @@ const Home = {
     renderGrid(tools) {
         document.getElementById('tools-grid').innerHTML = tools.map(tool => `
             <a href="${tool.hash}" class="group block p-6 bg-white dark:bg-base-900/50 rounded-2xl border border-base-200 dark:border-base-800 hover:border-base-400 dark:hover:border-base-600 transition-all hover:-translate-y-1 shadow-sm hover:shadow-md relative overflow-hidden">
-                ${tool.featured ? `<div class="absolute top-0 right-0 bg-base-900 text-white text-[9px] font-bold px-3 py-1 rounded-bl-lg">PRO</div>` : ''}
+                ${tool.featured ? `<div class="absolute top-0 right-0 bg-base-900 text-white text-[9px] font-bold px-3 py-1 rounded-bl-lg">DESTAQUE</div>` : ''}
                 <div class="w-10 h-10 rounded-xl bg-base-100 dark:bg-base-800 flex items-center justify-center text-base-900 dark:text-base-100 mb-4 transition-colors group-hover:bg-base-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-base-900">
                     <i data-lucide="${tool.icon}" class="w-5 h-5"></i>
                 </div>
@@ -2071,7 +2071,7 @@ const Home = {
                 <p class="text-sm text-base-500 dark:text-base-400 mb-4 line-clamp-2">${tool.description}</p>
             </a>
         `).join('');
-        lucide.createIcons();
+        window.lucide?.createIcons();
     }
 };
 
@@ -2100,7 +2100,7 @@ const Router = {
             };
             if(routes[hash]) { routes[hash].render(view); routes[hash].init(); } 
             else { Home.render(view); }
-            lucide.createIcons();
+            window.lucide?.createIcons();
             gsap.fromTo(view, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.25 });
         }});
     }
@@ -2109,5 +2109,5 @@ const Router = {
 document.addEventListener('DOMContentLoaded', () => {
     ThemeManager.init();
     Router.init();
-    lucide.createIcons();
+    window.lucide?.createIcons();
 });
