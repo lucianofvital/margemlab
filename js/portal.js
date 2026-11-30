@@ -41,3 +41,17 @@ $('briefing')?.addEventListener('submit',e=>{
 $('reel-play')?.addEventListener('click',()=>{
  const reel=$('reel-demo');reel.classList.remove('playing');void reel.offsetWidth;reel.classList.add('playing');
 });
+
+$('rendimento')?.addEventListener('submit',e=>{
+ e.preventDefault();const [w,h,a,b,g]=['folha-w','folha-h','peca-w','peca-h','espaco'].map(id=>Number($(id).value));
+ if([w,h,a,b].some(v=>!Number.isFinite(v)||v<=0)||g<0)return;
+ const fit=(x,y)=>Math.floor((w+g)/(x+g))*Math.floor((h+g)/(y+g));
+ const normal=fit(a,b),rot=fit(b,a);
+ $('rendimento-status').textContent='Normal: '+normal+' peças | Giradas: '+rot+' peças | Melhor grade: '+Math.max(normal,rot)+' peças.';
+});
+$('dtf')?.addEventListener('submit',e=>{
+ e.preventDefault();const [p,w,a,b]=['filme','largura-filme','arte-w','arte-h'].map(id=>Number($(id).value));
+ if([p,w,a,b].some(v=>!Number.isFinite(v)||v<=0))return;
+ if(Math.min(a,b)>w){$('dtf-status').textContent='A arte não cabe na largura útil do filme.';return;}
+ $('dtf-status').textContent='Custo proporcional: '+(p*a*b/(100*w)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+});
